@@ -10,7 +10,6 @@ tasks = []
 def home():
 
     if request.method == "POST":
-
         task = request.form.get("task", "").strip()
 
         if task:
@@ -29,8 +28,7 @@ def home():
 
         items += f"""
         <li style="margin-bottom:15px;">
-            {escape(task['name'])}
-            - {status}
+            {escape(task['name'])} - {status}
 
             <form action="/complete/{i}" method="post"
                   style="display:inline">
@@ -49,7 +47,6 @@ def home():
     pending_tasks = total_tasks - completed_tasks
 
     return f"""
-    <!DOCTYPE html>
     <html>
     <head>
         <title>Student Task Tracker</title>
@@ -71,9 +68,11 @@ def home():
         <h3>Completed Tasks: {completed_tasks}</h3>
         <h3>Pending Tasks: {pending_tasks}</h3>
 
-        <ul>
-            {items}
-        </ul>
+        <form action="/clear-completed" method="post">
+            <button type="submit">Clear All Completed Tasks</button>
+        </form>
+
+        <ul>{items}</ul>
 
     </body>
     </html>
@@ -94,6 +93,14 @@ def delete(task_id):
 
     if 0 <= task_id < len(tasks):
         tasks.pop(task_id)
+
+    return redirect("/")
+
+
+@app.route("/clear-completed", methods=["POST"])
+def clear_completed():
+
+    tasks[:] = [task for task in tasks if not task["completed"]]
 
     return redirect("/")
 
