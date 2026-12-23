@@ -10,6 +10,7 @@ tasks = []
 def home():
 
     if request.method == "POST":
+
         task = request.form.get("task", "").strip()
 
         if task:
@@ -24,13 +25,10 @@ def home():
 
     for i, task in enumerate(tasks):
 
-        if task["completed"]:
-            status = "Completed"
-        else:
-            status = "Pending"
+        status = "Completed" if task["completed"] else "Pending"
 
         items += f"""
-        <li>
+        <li style="margin-bottom:15px;">
             {escape(task['name'])}
             - {status}
 
@@ -46,7 +44,12 @@ def home():
         </li>
         """
 
+    total_tasks = len(tasks)
+    completed_tasks = sum(1 for task in tasks if task["completed"])
+    pending_tasks = total_tasks - completed_tasks
+
     return f"""
+    <!DOCTYPE html>
     <html>
     <head>
         <title>Student Task Tracker</title>
@@ -64,7 +67,13 @@ def home():
 
         <h2>My Tasks</h2>
 
-        <ul>{items}</ul>
+        <h3>Total Tasks: {total_tasks}</h3>
+        <h3>Completed Tasks: {completed_tasks}</h3>
+        <h3>Pending Tasks: {pending_tasks}</h3>
+
+        <ul>
+            {items}
+        </ul>
 
     </body>
     </html>
@@ -90,4 +99,4 @@ def delete(task_id):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    app.run(host="0.0.0.0", port=5001)
